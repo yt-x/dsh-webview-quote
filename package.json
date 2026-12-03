@@ -1,0 +1,59 @@
+{
+  "name": "dsh-webview-quote",
+  "version": "0.1.0",
+  "description": "右侧 Sidebar 的网页引用 tab：把本地反代镜像的网页（DeepSeek / 通义千问 / Kimi）嵌进来，选中文字一键引用到当前会话",
+  "license": "MIT",
+  "author": "yt-x",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yt-x/dsh-webview-quote.git"
+  },
+  "homepage": "https://github.com/yt-x/dsh-webview-quote#readme",
+  "bugs": {
+    "url": "https://github.com/yt-x/dsh-webview-quote/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek",
+    "qianwen",
+    "kimi",
+    "sidebar",
+    "quote"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node tools/run-tests.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./sites": "./sites.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "sites.js",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}

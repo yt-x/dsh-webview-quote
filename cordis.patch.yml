@@ -1,0 +1,6 @@
+# dsh-webview-quote bundle patch：向 host composition 插入插件行。
+# 本插件是 client-plane：client 半区注册右栏 tab 类型、正文与页头功能位；
+# host 半区只提供包入口与本地反代，不注册任何服务。
+- insert:
+    - id: webview-quote
+      name: 'dsh-webview-quote'
