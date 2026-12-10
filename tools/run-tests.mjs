@@ -11,6 +11,11 @@ import { dirname, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
 
 const SUITES = [
+  ['plugin-manifest-test.mjs', '插件清单：包名 / client 模块 id / patch 插入名 / 导出 / 版本'],
+  ['client-sites-parity-test.mjs', '客户端站点表由 sites.js 生成且无手抄副本'],
+  ['proxy-unit-test.mjs', '代理内部：路由白名单、地址改写、表单体还原、注入点'],
+  ['shim-build-test.mjs', 'shim 占位符必须被填满，缺一个就报错'],
+  ['theme-token-test.mjs', 'CSS 只引用真实存在的 DSH 主题令牌'],
   ['mirror-port-test.mjs', '站点端口：两表一致、可用、不在系统预留段与动态段'],
   ['mode-resolution-test.mjs', '承载模式解析：站点默认值、按站点记忆、无桥降级'],
   ['mirror-redirect-test.mjs', '登录回跳字段改写边界'],

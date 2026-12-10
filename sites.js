@@ -307,6 +307,8 @@ export const SITES = {
   deepseek: {
     id: 'deepseek',
     label: 'DeepSeek 网页版',
+    clientLabel: 'DeepSeek',
+    defaultMode: 'mirror',
     origin: 'https://chat.deepseek.com',
     port: 18080,
     hostSuffix: null,
@@ -326,6 +328,8 @@ export const SITES = {
   qianwen: {
     id: 'qianwen',
     label: '通义千问',
+    clientLabel: '千问',
+    defaultMode: 'mirror',
     origin: 'https://www.qianwen.com',
     port: 18081,
     hostSuffix: '.qianwen.com',
@@ -344,6 +348,8 @@ export const SITES = {
   kimi: {
     id: 'kimi',
     label: 'Kimi',
+    clientLabel: 'Kimi',
+    defaultMode: 'mirror',
     origin: 'https://www.kimi.com',
     port: 18082,
     hostSuffix: null,
@@ -376,14 +382,36 @@ function preMarkLiteral(site) {
   return JSON.stringify({ key: site.preMark.key, raw });
 }
 
+/** shim 模板里必须被填掉的占位符。少一个就说明模板被改坏了。 */
+export const SHIM_PLACEHOLDERS = ['SUFFIX', 'HOSTS', 'DEFAULT_HOST', 'PREMARK'];
+
+/**
+ * 把模板里的 `var X = null;` 逐个换成给的字面量。
+ *
+ * 缺占位符直接抛错：早先直接四次 `String.replace`，模板被重排或改名时静默不生效，
+ * 生成出来的 shim 仍带着 null 跑——子域白名单、预置标记整体失效，页面上只表现为
+ * 「某个功能不好用」，极难定位。宁可在生成时就炸。
+ */
+export function fillShim(template, literals) {
+  let out = template;
+  for (const name of SHIM_PLACEHOLDERS) {
+    const token = `var ${name} = null;`;
+    if (!out.includes(token)) throw new Error(`shim 模板缺少占位符 ${name}`);
+    const value = literals?.[name];
+    if (typeof value !== 'string') throw new Error(`shim 模板占位符 ${name} 没有取值`);
+    // 用函数式替换：字面量里若含 `$&` 之类的替换模式，字符串替换会把它当语法处理。
+    out = out.replace(token, () => `var ${name} = ${value};`);
+  }
+  return out;
+}
+
 /** 把 shim 模板填上本站点参数，避免每个站点维护一份脚本。 */
 export function renderShim(site) {
-  const suffix = site.hostSuffix ? JSON.stringify(site.hostSuffix) : 'null';
-  const hosts = site.extraHosts && site.extraHosts.length > 0 ? JSON.stringify(site.extraHosts) : 'null';
-  const defaultHost = JSON.stringify(new URL(site.origin).hostname);
-  const preMark = preMarkLiteral(site);
-  return HOST_REWRITE_SHIM.replace('var SUFFIX = null;', `var SUFFIX = ${suffix};`)
-    .replace('var HOSTS = null;', `var HOSTS = ${hosts};`)
-    .replace('var DEFAULT_HOST = null;', `var DEFAULT_HOST = ${defaultHost};`)
-    .replace('var PREMARK = null;', `var PREMARK = ${preMark};`);
+  const literals = {
+    SUFFIX: site.hostSuffix ? JSON.stringify(site.hostSuffix) : 'null',
+    HOSTS: site.extraHosts && site.extraHosts.length > 0 ? JSON.stringify(site.extraHosts) : 'null',
+    DEFAULT_HOST: JSON.stringify(new URL(site.origin).hostname),
+    PREMARK: preMarkLiteral(site),
+  };
+  return fillShim(HOST_REWRITE_SHIM, literals);
 }

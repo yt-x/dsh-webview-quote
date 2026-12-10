@@ -255,12 +255,26 @@ DeepSeek 官方前端在脚本执行时读一次 localStorage 键 `closeUnsafeEn
 
 同页内写 localStorage 再派发 `StorageEvent` 无效——`storage` 事件不派发给写它的文档，且站点没有监听；因此原生路径选择重载而不是事件唤醒。
 
+## 分发与安装
+
+包名 `dsh-webview-quote`，MIT，源码在 `https://github.com/yt-x/dsh-webview-quote`。安装走 `dsh plugin --profile <profile> add dsh-webview-quote`（npm）或 `… add github:yt-x/dsh-webview-quote`（源码）。
+
+`package.json` 必须声明 `dsh.bundle`——市集 CI 用这一项判断能不能装；只声明 `dsh.client` 会被直接判为不可安装。`files` 只含四个运行时文件（`index.js`、`client.js`、`sites.js`、`cordis.patch.yml`），测试与内部文档不随包分发。
+
+`npm test` 是离线入口（`tools/run-tests.mjs`）：跑不依赖浏览器与真实站点的套件，需要 Chrome 或真连站点的套件列为 skipped 并说明原因，不得静默跳过。
+
+公开仓库由 `tools/sync-public.ps1` 按白名单同步，内部工作流产物（`AGENTS.md`、`TODO.md`、`changes/`）不进公开仓库。
+
 ## 接口与产物
 
 | 产物 | 位置 |
 |---|---|
 | client 半区（tab 类型 / 正文 / 模式与站点切换 / 原生 guest / 选区桥宿主端 / 投递） | `client.js` |
-| host 半区（按站点分端口的反代 / HTML 改写 / 桥注入 / `__whoami`） | `index.js` |
+| host 半区装配（起停 / 端口 / 导出公开符号） | `index.js` |
+| 代理路由与主机白名单 | `src/proxy/routes.js` |
+| 响应体改写（剥属性 / 绝对地址 / 注入脚本 / 回跳字段 / cookie 归一） | `src/proxy/rewrite.js` |
+| 单站点监听与转发 | `src/proxy/server.js` |
+| 客户端站点表生成器 | `tools/gen-client-sites.mjs`（源是 `sites.js`） |
 | 站点配置与逐站点改写策略 | `sites.js` |
 | 插件行声明 | `cordis.patch.yml` |
 | DeepSeek 探针与复现工具 | `tools/cdp-probe.mjs`、`tools/proxy.mjs`、`tools/wrapper.mjs` |
@@ -283,7 +297,7 @@ DeepSeek 官方前端在脚本执行时读一次 localStorage 键 `closeUnsafeEn
 运行时约定：
 
 - 端口可用 `WEBVIEW_QUOTE_PORT_DEEPSEEK` / `WEBVIEW_QUOTE_PORT_QIANWEN` 覆盖。
-- `/__whoami` 返回 `{"ok":true,"plugin":"dsh-webview-quote","site":{"id":"…"}}`，client 用它区分自己的代理、陌生进程与端口串站。
+- `/__whoami` 返回 `{"ok":true,"plugin":"dsh-webview-quote","version":"<package.json 的 version>","site":{"id":"…"}}`，client 用它区分自己的代理、陌生进程与端口串站；`version` 由 `package.json` 派生，不再有手写的 build 串。
 - 投递路径：`ctx.sessions.scope(sessionId).get('conversation').input.shell(sessionId)` → 读 `draftSnapshot` 拼接引用块 → `actions.setDraft(语义文档)` 写回 + `persistDraft()`。直接 `send(text)` 的路径已随变更 008 移除。
 - 安装位置：`%APPDATA%\dsh-desktop\harness\profiles\<profile>\node_modules\@local\dsh-webview-quote`。本机**活动 profile 是 `desktop`**（主进程 `host.js …\harness\profiles\desktop`）；另有 `web` profile 副本。改 `index.js` 两处副本都要同步，只改一处重启后仍跑旧代码。
 
@@ -313,3 +327,10 @@ DeepSeek 官方前端在脚本执行时读一次 localStorage 键 `closeUnsafeEn
 22. 用户真机：镜像与原生两种模式下打开 DeepSeek 都不再出现「使用环境异常」；网络面板里请求头 UA 仍是带 `Electron/` 的原样值（未改标识）。
 23. `node tools/mirror-port-test.mjs` 13 项全过：两份站点表端口一致且互不相同、每个默认端口在本机真实 `listen` 成功、端口既不落在系统 TCP 预留段内也不落在动态端口段内。
 24. 用户真机：重启 DSH 后右栏不再出现「网页服务没有在运行」，`http://127.0.0.1:18080/__whoami`（千问为 18081、Kimi 为 18082）返回 `plugin` 为 `dsh-webview-quote`，三站镜像页正常加载。
+25. `node tools/run-tests.mjs`（即 `npm test`）退出码 0：镜像端口、模式解析、回跳改写、cookie 归一四个套件全过，其余按需要浏览器/真实站点列为 skipped。
+26. `npm pack --dry-run` 只含 LICENSE、README.md、client.js、cordis.patch.yml、index.js、package.json、sites.js，不含 `tools/` 与 `docs/`。
+27. `package.json` 声明 `dsh.bundle.patch`；市集条目 `yt-x__dsh-webview-quote.yml` 的 `url` 与仓库地址一致、`category` 取允许值、`description.en` 单行且以句号结尾。
+28. `node tools/plugin-manifest-test.mjs` 全过：包名、client 模块 id、bundle patch 插入名三者一致，`dsh.bundle.patch` 与 `exports['./client']` 在位。
+29. `node tools/client-sites-parity-test.mjs` 全过：`client.js` 的站点表与 `sites.js` 完全同步，且不存在第二份手抄副本。
+30. `node tools/proxy-unit-test.mjs`、`node tools/shim-build-test.mjs`、`node tools/theme-token-test.mjs` 全过：路由白名单与改写边界、shim 占位符缺失必须报错、CSS 只引用真实令牌。
+31. 拆分后运行时等价：临时 host（`WEBVIEW_QUOTE_PORT_DEEPSEEK=18090`）的 `/__whoami` 返回 `plugin=dsh-webview-quote` 与 `version`，`GET /` 返回 200 且 HTML 含 `data-dsh-host-shim` 与 `data-dsh-bridge`。

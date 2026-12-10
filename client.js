@@ -14,13 +14,13 @@
  * Electron/Node 能力。
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-webview-quote',
+  id: 'dsh-webview-quote',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
     const { useState, useEffect, useRef, useCallback } = React;
 
-    const TAB_ID = '@local/dsh-webview-quote';
+    const TAB_ID = 'dsh-webview-quote';
     const TAB_KIND = 'webview-quote';
     const NS = 'webviewQuote';
     const BRIDGE_SOURCE = 'dsh-webview-bridge';
@@ -36,11 +36,13 @@ window.__ModuleLoader__.load({
      * 改成 iframeRedirect、回跳地址改写回镜像前缀、注入的通知让父页刷新来兜住。
      * 用户手动切过之后以选择为准，按站点分别记住。
      */
+    // >>> generated from sites.js by tools/gen-client-sites.mjs — 不要手改
     const SITES = [
-      { id: 'deepseek', label: 'DeepSeek', port: 18080, origin: 'https://chat.deepseek.com', defaultMode: 'mirror', preMark: 'closeUnsafeEnvWarn' },
+      { id: 'deepseek', label: 'DeepSeek', port: 18080, origin: 'https://chat.deepseek.com', defaultMode: 'mirror', preMark: { key: 'closeUnsafeEnvWarn', raw: '{"value":true,"__version":"0"}' } },
       { id: 'qianwen', label: '千问', port: 18081, origin: 'https://www.qianwen.com', defaultMode: 'mirror' },
       { id: 'kimi', label: 'Kimi', port: 18082, origin: 'https://www.kimi.com', defaultMode: 'mirror' },
     ];
+    // <<< generated
     const DEFAULT_SITE = 'deepseek';
     function siteById(id) {
       return SITES.find((site) => site.id === id) ?? SITES[0];
@@ -98,15 +100,15 @@ window.__ModuleLoader__.load({
 
     const CSS = `
 .wvq-root { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.wvq-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--dsw-alias-border-subtle, rgba(128,128,128,.24)); flex: none; }
+.wvq-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.24)); flex: none; }
 .wvq-hint { flex: 1; min-width: 0; font-size: 12px; opacity: .72; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wvq-host { flex: none; max-width: 150px; font-size: 11px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wvq-btn { font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--dsw-alias-border-subtle, rgba(128,128,128,.32)); background: transparent; color: inherit; cursor: pointer; }
-.wvq-btn:hover { background: var(--dsw-alias-bg-hover, rgba(128,128,128,.12)); }
+.wvq-btn { font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.32)); background: transparent; color: inherit; cursor: pointer; }
+.wvq-btn:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(128,128,128,.12)); }
 /* 原生 select 的弹出层由浏览器自己画：它用 option 自己的背景，但文字色默认继承。
    深色主题下 inherit 拿到浅色文字、底色却是浅的，选项就看不见了（只剩高亮行可读）。
    所以底色和文字色都显式给出来，两边跟着主题变量走；色值不许省略。 */
-.wvq-select { font-size: 12px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--dsw-alias-border-subtle, rgba(128,128,128,.32)); background: var(--dsw-alias-bg-layer-2, #fff); color: var(--dsw-alias-label-primary, #16181d); color-scheme: light; }
+.wvq-select { font-size: 12px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.32)); background: var(--dsw-alias-bg-layer-2, #fff); color: var(--dsw-alias-label-primary, #16181d); color-scheme: light; }
 .wvq-select option { background-color: var(--dsw-alias-bg-layer-2, #fff); color: var(--dsw-alias-label-primary, #16181d); }
 /* 弹出层自己的边框与滚动条由 color-scheme 决定；不跟着主题走会在深色列表外圈留一道浅色描边。 */
 body[data-ds-dark-theme] .wvq-select, html[data-ds-dark-theme] .wvq-select { color-scheme: dark; }
@@ -178,11 +180,6 @@ body[data-ds-dark-theme] .wvq-select, html[data-ds-dark-theme] .wvq-select { col
       return browserBridge() !== undefined;
     }
 
-    /**
-     * 站点「预置已读」标记的落库文本，与 sites.js 里 `preMark.value` 的序列化结果一致。
-     * 镜像模式由 shim 在页面脚本之前写；原生模式没有注入通道，只能 dom-ready 后补写。
-     */
-    const PREMARK_RAW = '{"value":true,"__version":"0"}';
 
     /** 分区按 workspace 名复用：三个站点共用一份浏览器会话，等同同一浏览器里开三个标签。 */
     const WORKSPACE_KEY = 'dsh-webview-quote';
@@ -426,8 +423,8 @@ body[data-ds-dark-theme] .wvq-select, html[data-ds-dark-theme] .wvq-select { col
              */
             let preMarked = false;
             const markUnsafeEnvRead = () => {
-              const key = siteById(siteId).preMark;
-              if (disposed || preMarked || !key) return;
+              const preMark = siteById(siteId).preMark;
+              if (disposed || preMarked || !preMark?.raw) return;
               if (typeof element.executeJavaScript !== 'function') return;
               const current = typeof element.getURL === 'function' ? String(element.getURL() || '') : '';
               // about:blank 那次 dom-ready 的存储不属于站点，跳过。
@@ -436,8 +433,8 @@ body[data-ds-dark-theme] .wvq-select, html[data-ds-dark-theme] .wvq-select { col
               element
                 .executeJavaScript(
                   `(() => {
-                    const key = ${JSON.stringify(key)};
-                    const raw = ${JSON.stringify(PREMARK_RAW)};
+                    const key = ${JSON.stringify(preMark.key)};
+                    const raw = ${JSON.stringify(preMark.raw)};
                     let current = null;
                     try { current = localStorage.getItem(key); } catch (e) { return 'blocked'; }
                     try { if (JSON.parse(current).value === true) return 'already'; } catch (e) {}

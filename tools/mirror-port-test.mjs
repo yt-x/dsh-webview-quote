@@ -91,7 +91,7 @@ async function probeLive(site) {
     const payload = await response.json().catch(() => null);
     if (!payload || payload.plugin !== 'dsh-webview-quote') return null;
     if (payload.site && payload.site.id !== site.id) return null;
-    return payload.build ?? 'unknown';
+    return payload.version ?? 'unknown';
   } catch {
     return null;
   }
@@ -100,7 +100,7 @@ async function probeLive(site) {
 for (const site of SITE_LIST) {
   const live = await probeLive(site);
   if (live) {
-    check(`${site.id} 端口 ${site.port} 正在被本插件服务（build ${live}）`, 'live', 'live');
+    check(`${site.id} 端口 ${site.port} 正在被本插件服务（version ${live}）`, 'live', 'live');
     continue;
   }
   const result = await new Promise((resolve) => {

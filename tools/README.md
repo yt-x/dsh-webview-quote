@@ -56,7 +56,14 @@
 | `login-reload-loop-test.mjs` | 登录完成后的重载循环：同构三层下观察 5 秒，镜像页加载次数不得超 3 次（去重靠 `RELOAD_WINDOW`，早期「设标记/加载时清标记」写法会连刷 8 次） | `node tools/login-reload-loop-test.mjs`（0=无循环） |
 | `qwen-login-handover-probe.mjs` | 用假 `bizPassParams` 观察回跳页网络时序。**局限**：假票据不触发真实交接，落点页没有 API 交换，只能证明请求序列结构，不能替代真实短信 e2e | `node tools/qwen-login-handover-probe.mjs` |
 | `dark-theme-select-test.mjs` | 工具栏原生控件的主题可读性：从 `client.js` 抽出 CSS 模板串，注入 DSH 浅/深两套真实主题变量，算 option 与 select 的文字对比度（要求 ≥4.5:1）、option 背景必须不透明、`color-scheme` 与主题匹配。改前深色下报 `alpha=0` | `node tools/dark-theme-select-test.mjs`（0=全过） |
-| `mirror-port-test.mjs` | 镜像端口可用性：两份站点表端口一致且互不相同、每个默认端口不落在系统 TCP 预留段与动态端口段内（解析 `netsh`）、并真实 `listen` 一次。曾因 4399–4401 落进 Windows 预留段 4383–4482 而使三站全起不来 | `node tools/mirror-port-test.mjs`（0=全过；非 Windows 跳过系统段检查） |
+| `run-tests.mjs` | `npm test` 的离线入口：跑端口、模式解析、回跳改写、cookie 归一四个套件；需要 Chrome 或真连站点的套件显式列为 skipped | `node tools/run-tests.mjs`（0=全过） |
+| `check-market-entry.mjs` | 按 awesome-dsh-plugin 的 CI 规则自查投稿条目：slug、category 取值、`description.en` 单行带句号、无 `: `、无注释行 | `node tools/check-market-entry.mjs changes/019-market-release/entry.yml`（0=通过） |
+| `plugin-manifest-test.mjs` | 插件清单一致性：包名 / client 模块 id / bundle patch 插入名三者必须相同，`dsh.bundle.patch` 与 `./client` 导出在位 | `node tools/plugin-manifest-test.mjs`（0=全过） |
+| `client-sites-parity-test.mjs` | 客户端站点表必须由 `sites.js` 生成：生成块同步、只声明一次、无硬编码 `PREMARK_RAW` | `node tools/client-sites-parity-test.mjs` |
+| `gen-client-sites.mjs` | 生成器本体：从 `sites.js` 渲染 `client.js` 的站点表。改站点配置后跑 `node tools/gen-client-sites.mjs` | — |
+| `proxy-unit-test.mjs` | 代理内部纯函数：路由与主机白名单、绝对地址改写、剥 crossorigin/integrity、注入点、表单体还原、回跳字段 | `node tools/proxy-unit-test.mjs` |
+| `shim-build-test.mjs` | shim 占位符必须被填满：四个占位符各只声明一次、缺占位符或缺取值都抛错 | `node tools/shim-build-test.mjs` |
+| `theme-token-test.mjs` | CSS 只引用真实存在的 DSH 主题令牌；`--dsw-alias-border-subtle` / `--dsw-alias-bg-hover` 不得回潮 | `node tools/theme-token-test.mjs` || `mirror-port-test.mjs` | 镜像端口可用性：两份站点表端口一致且互不相同、每个默认端口不落在系统 TCP 预留段与动态端口段内（解析 `netsh`）、并真实 `listen` 一次。曾因 4399–4401 落进 Windows 预留段 4383–4482 而使三站全起不来 | `node tools/mirror-port-test.mjs`（0=全过；非 Windows 跳过系统段检查） |
 | `deepseek-unsafe-env-probe.mjs` | 「使用环境异常」弹窗的触发判据：只改 UA 一个变量，带 `Electron/` 令牌就弹、纯 Chrome 不弹；并证明 DSH guest 里 `window.process` 为 `undefined`（实际只靠 UA 命中） | `node tools/deepseek-unsafe-env-probe.mjs [地址] [毫秒]`（0=符合预期；会真连站点） |
 | `unsafe-env-mark-test.mjs` | 预置「已读」标记的三块：站点配置只落 deepseek、shim 填值且写入早于其它逻辑、镜像模式下页面首次读值即已读（千问用独立端口验不被误写）、原生路径的守卫与重载顺序（读 `client.js` 源码断言） | `node tools/unsafe-env-mark-test.mjs`（0=全过，21 项） |
 | `unsafe-env-mark-e2e.mjs` | 真镜像 + 跨站 iframe 上下文下标记确实落库、弹窗不出现、登录界面正常。**注意**跨站 iframe 是独立 OOPIF target，`Page.getFrameTree` 看不到，必须按 `Target.getTargets` 取 | 先 `WEBVIEW_QUOTE_PORT_DEEPSEEK=18085 node tools/run-host.mjs`，再 `node tools/unsafe-env-mark-e2e.mjs http://127.0.0.1:18085/` |
