@@ -63,7 +63,8 @@
 | `gen-client-sites.mjs` | 生成器本体：从 `sites.js` 渲染 `client.js` 的站点表。改站点配置后跑 `node tools/gen-client-sites.mjs` | — |
 | `proxy-unit-test.mjs` | 代理内部纯函数：路由与主机白名单、绝对地址改写、剥 crossorigin/integrity、注入点、表单体还原、回跳字段 | `node tools/proxy-unit-test.mjs` |
 | `shim-build-test.mjs` | shim 占位符必须被填满：四个占位符各只声明一次、缺占位符或缺取值都抛错 | `node tools/shim-build-test.mjs` |
-| `theme-token-test.mjs` | CSS 只引用真实存在的 DSH 主题令牌；`--dsw-alias-border-subtle` / `--dsw-alias-bg-hover` 不得回潮 | `node tools/theme-token-test.mjs` || `mirror-port-test.mjs` | 镜像端口可用性：两份站点表端口一致且互不相同、每个默认端口不落在系统 TCP 预留段与动态端口段内（解析 `netsh`）、并真实 `listen` 一次。曾因 4399–4401 落进 Windows 预留段 4383–4482 而使三站全起不来 | `node tools/mirror-port-test.mjs`（0=全过；非 Windows 跳过系统段检查） |
+| `theme-token-test.mjs` | CSS 只引用真实存在的 DSH 主题令牌；`--dsw-alias-border-subtle` / `--dsw-alias-bg-hover` 不得回潮 | `node tools/theme-token-test.mjs` || `spec-site-table-test.mjs` | 规格 `## 站点` 表格与 `sites.js` 一致：端口集合、行数、各站对应行都要对上。加站点漏改规格会红（负例已验证：删一行、改错端口都失败） | `node tools/spec-site-table-test.mjs` |
+| `mirror-port-test.mjs` | 镜像端口可用性：两份站点表端口一致且互不相同、每个默认端口不落在系统 TCP 预留段与动态端口段内（解析 `netsh`）、并真实 `listen` 一次。曾因 4399–4401 落进 Windows 预留段 4383–4482 而使三站全起不来 | `node tools/mirror-port-test.mjs`（0=全过；非 Windows 跳过系统段检查） |
 | `deepseek-unsafe-env-probe.mjs` | 「使用环境异常」弹窗的触发判据：只改 UA 一个变量，带 `Electron/` 令牌就弹、纯 Chrome 不弹；并证明 DSH guest 里 `window.process` 为 `undefined`（实际只靠 UA 命中） | `node tools/deepseek-unsafe-env-probe.mjs [地址] [毫秒]`（0=符合预期；会真连站点） |
 | `unsafe-env-mark-test.mjs` | 预置「已读」标记的三块：站点配置只落 deepseek、shim 填值且写入早于其它逻辑、镜像模式下页面首次读值即已读（千问用独立端口验不被误写）、原生路径的守卫与重载顺序（读 `client.js` 源码断言） | `node tools/unsafe-env-mark-test.mjs`（0=全过，21 项） |
 | `unsafe-env-mark-e2e.mjs` | 真镜像 + 跨站 iframe 上下文下标记确实落库、弹窗不出现、登录界面正常。**注意**跨站 iframe 是独立 OOPIF target，`Page.getFrameTree` 看不到，必须按 `Target.getTargets` 取 | 先 `WEBVIEW_QUOTE_PORT_DEEPSEEK=18085 node tools/run-host.mjs`，再 `node tools/unsafe-env-mark-e2e.mjs http://127.0.0.1:18085/` |

@@ -3,6 +3,7 @@
 // 按站点记忆、无桥降级、旧全局键兜底与新键优先五组情形。
 // 用法：node tools/mode-resolution-test.mjs（0=全过 / 1=有失败）
 import { readFileSync } from 'node:fs';
+import { SITE_LIST } from '../sites.js';
 
 const CLIENT = new URL('../client.js', import.meta.url);
 
@@ -57,7 +58,9 @@ function check(label, got, want) {
 
 const defaultOf = (id) => siteById(id).defaultMode;
 
-check('站点表解析到三站', String(SITES.length), '3');
+// 站点数不写死：与 sites.js 的实际条目数比对。加站点时这里不该需要改。
+check('客户端站点数等于站点表条目数', String(SITES.length), String(SITE_LIST.length));
+check('客户端站点 id 覆盖站点表', SITES.map((s) => s.id).sort().join(','), SITE_LIST.map((s) => s.id).sort().join(','));
 for (const site of SITES) {
   check(`空存储 ${site.id} 用默认(${site.defaultMode})`, makeReadMode({}, true)(site.id), site.defaultMode);
 }

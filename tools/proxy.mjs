@@ -12,6 +12,8 @@
 import http from 'node:http';
 import https from 'node:https';
 import { URL } from 'node:url';
+// cookie 归一只有一处实现：直接复用生产代码，别再抄一份（抄的那份停在旧行为，会把 Lax 当正确结果）。
+import { rewriteSetCookie } from '../src/proxy/rewrite.js';
 
 const LISTEN = { host: '127.0.0.1', port: 18080 };
 
@@ -68,15 +70,6 @@ function rewrittenLocation(value) {
   return value;
 }
 
-function rewriteSetCookie(value) {
-  if (!Array.isArray(value)) return value;
-  return value.map((cookie) =>
-    cookie
-      .replace(/;\s*domain=[^;]*/i, '')
-      .replace(/;\s*secure/gi, '')
-      .replace(/;\s*samesite=none/gi, '; SameSite=Lax'),
-  );
-}
 
 function requestHeaders(incoming) {
   const headers = {};

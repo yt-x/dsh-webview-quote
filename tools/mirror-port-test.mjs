@@ -43,7 +43,7 @@ for (const site of SITE_LIST) {
   check(`${site.id} 端口两边一致`, clientPorts[site.id], site.port);
 }
 const ports = SITE_LIST.map((s) => s.port);
-check('三站端口互不相同', new Set(ports).size, ports.length);
+check('各站端口互不相同', new Set(ports).size, ports.length);
 
 /* ---------- C 不落系统预留段 / 动态段（仅 Windows） ---------- */
 
